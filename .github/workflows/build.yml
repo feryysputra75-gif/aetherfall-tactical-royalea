@@ -1,0 +1,59 @@
+name: Build Android APK + Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.20f1
+          targetPlatform: Android
+          buildMethod: MountainSurvival.Editor.CIBuild.BuildAndroid
+          allowDirtyBuild: true
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mountain-Survival-Android-APK
+          path: Build/Android/MountainSurvival.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Build Windows EXE
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build EXE with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.20f1
+          targetPlatform: StandaloneWindows64
+          buildMethod: MountainSurvival.Editor.CIBuild.BuildWindows64
+          allowDirtyBuild: true
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mountain-Survival-Windows-EXE
+          path: Build/Windows/
+          if-no-files-found: error
+          retention-days: 14
